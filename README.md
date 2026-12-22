@@ -1,8 +1,34 @@
-# Groupalarm Connect für Home Assistant
+<div align="center">
 
-Zeigt Einsatzdaten aus [GroupAlarm](https://www.groupalarm.com) als einzelne Entitäten in Home Assistant. Nur lesend: Es werden keine Rückmeldungen oder Alarme verschickt.
+<img src="custom_components/groupalarm_plus/brand/icon@2x.png" width="120" alt="GroupAlarm-Logo">
 
-Inoffizielles Projekt, nicht von GroupAlarm. Name und Logo gehören GroupAlarm. **Kein Ersatz für Melder oder App**: Die Daten werden alle 30 Sekunden abgefragt.
+# Groupalarm Connect
+
+**Einsatzdaten aus [GroupAlarm](https://www.groupalarm.com) in Home Assistant**
+
+![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSillyTuber%2Fgroupalarm-hassio%2Fmain%2Fcustom_components%2Fgroupalarm_plus%2Fmanifest.json&query=%24.version&label=version&color=4c9f02&style=for-the-badge)
+![Home Assistant Integration](https://img.shields.io/badge/Home%20Assistant-Integration-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)
+![Ab Home Assistant 2026.3](https://img.shields.io/badge/HA-ab%202026.3-555?style=for-the-badge)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Add%20from%20link-2962FF?style=for-the-badge)](#installation)
+
+[Installation](#installation) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-hassio/issues)
+
+<img src="docs/beispiel.png" width="850" alt="Geräteseite in Home Assistant mit Beispieldaten">
+
+<sub>Beispiel mit erfundenen Einsatzdaten</sub>
+
+</div>
+
+## Was es kann
+
+- 🚨 **Alarm auf einen Blick:** Stichwort, Meldung, Adresse, Alarmzeit und alarmierte Einheiten
+- 🗺️ **Einsatzort auf der Karte**, dazu die Entfernung von deinem Zuhause
+- 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
+- ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
+- 🔑 **Einfache Einrichtung:** API-Schlüssel eingeben, Organisation wählen, fertig
+
+> [!IMPORTANT]
+> **Kein Ersatz für Melder oder App.** Die Daten werden alle 30 Sekunden abgefragt. Die Integration liest nur und verschickt keine Rückmeldungen oder Alarme.
 
 ## Installation
 
@@ -78,3 +104,7 @@ actions:
 ## Datenschutz
 
 Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
+
+---
+
+<sub>Inoffizielles Projekt, nicht von GroupAlarm. Name und Logo gehören GroupAlarm.</sub>
