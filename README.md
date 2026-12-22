@@ -10,6 +10,7 @@
 ![Home Assistant Integration](https://img.shields.io/badge/Home%20Assistant-Integration-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Ab Home Assistant 2026.3](https://img.shields.io/badge/HA-ab%202026.3-555?style=for-the-badge)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Add%20from%20link-2962FF?style=for-the-badge)](#installation)
+[![Lizenz MIT](https://img.shields.io/badge/License-MIT-007EC6?style=for-the-badge)](LICENSE)
 
 [Installation](#installation) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-hassio/issues)
 
@@ -107,4 +108,4 @@ Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assista
 
 ---
 
-<sub>Inoffizielles Projekt, nicht von GroupAlarm. Name und Logo gehören GroupAlarm.</sub>
+<sub>Inoffizielles Projekt, nicht von GroupAlarm. Der Code steht unter der [MIT-Lizenz](LICENSE), Name und Logo gehören GroupAlarm und sind davon ausgenommen.</sub>
