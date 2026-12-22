@@ -6,12 +6,16 @@ Inoffizielles Projekt, nicht von GroupAlarm. **Kein Ersatz für Melder oder App*
 
 ## Installation
 
-1. HACS → Dreipunkt-Menü → **Benutzerdefinierte Repositories**
-2. URL dieses GitHub-Repositorys eintragen, Typ **Integration**
-3. **GroupAlarm Plus** herunterladen und Home Assistant neu starten
+Ab Home Assistant 2026.11 über den eingebauten Marketplace:
+
+1. **Einstellungen → Marketplace → Add from link** (oben rechts)
+2. `SillyTuber/groupalarm-hassio` eintragen und hinzufügen. Dafür muss GitHub verbunden sein, der Marketplace fragt danach.
+3. **GroupAlarm Plus** in der Liste öffnen, installieren und Home Assistant neu starten
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → GroupAlarm Plus**
 
-Ohne HACS: den Ordner `custom_components/groupalarm_plus` nach `config/custom_components/` kopieren und neu starten.
+Bis 2026.10 über HACS: Dreipunkt-Menü → **Benutzerdefinierte Repositories**, URL dieses Repositorys, Typ **Integration**.
+
+Von Hand: den Ordner `custom_components/groupalarm_plus` nach `config/custom_components/` kopieren und neu starten.
 
 Den API-Schlüssel erstellst du in GroupAlarm unter **Profil → Sicherheit**. Ein normales Nutzerkonto reicht.
 

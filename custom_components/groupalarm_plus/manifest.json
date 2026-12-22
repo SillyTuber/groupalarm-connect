@@ -1,6 +1,7 @@
 {
   "domain": "groupalarm_plus",
   "name": "GroupAlarm Plus",
+  "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@SillyTuber"],
   "config_flow": true,
   "documentation": "https://github.com/SillyTuber/groupalarm-hassio",
