@@ -13,8 +13,8 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.groupalarm_plus.api import BASE_URL
-from custom_components.groupalarm_plus.const import DOMAIN
+from custom_components.groupalarm_connect.api import BASE_URL
+from custom_components.groupalarm_connect.const import DOMAIN
 
 UNSET = "0001-01-01T00:00:00Z"
 ENDED = "2026-01-01T12:00:00Z"

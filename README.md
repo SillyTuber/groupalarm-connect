@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="custom_components/groupalarm_plus/brand/icon@2x.png" width="120" alt="GroupAlarm-Logo">
+<img src="custom_components/groupalarm_connect/brand/icon@2x.png" width="120" alt="GroupAlarm-Logo">
 
 # Groupalarm Connect
 
 **Einsatzdaten aus [GroupAlarm](https://www.groupalarm.com) in Home Assistant**
 
-![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSillyTuber%2Fgroupalarm-hassio%2Fmain%2Fcustom_components%2Fgroupalarm_plus%2Fmanifest.json&query=%24.version&label=version&color=4c9f02&style=for-the-badge)
+![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSillyTuber%2Fgroupalarm-connect%2Fmain%2Fcustom_components%2Fgroupalarm_connect%2Fmanifest.json&query=%24.version&label=version&color=4c9f02&style=for-the-badge)
 ![Home Assistant Integration](https://img.shields.io/badge/Home%20Assistant-Integration-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Ab Home Assistant 2026.3](https://img.shields.io/badge/HA-ab%202026.3-555?style=for-the-badge)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Add%20from%20link-2962FF?style=for-the-badge)](#installation)
-[![Prüfungen](https://img.shields.io/github/actions/workflow/status/SillyTuber/groupalarm-hassio/validate.yml?branch=main&label=Tests&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/SillyTuber/groupalarm-hassio/actions/workflows/validate.yml)
+[![Prüfungen](https://img.shields.io/github/actions/workflow/status/SillyTuber/groupalarm-connect/validate.yml?branch=main&label=Tests&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/SillyTuber/groupalarm-connect/actions/workflows/validate.yml)
 [![Lizenz MIT](https://img.shields.io/badge/License-MIT-007EC6?style=for-the-badge)](LICENSE)
 
-[Installation](#installation) · [Einrichtung](#einrichtung) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-hassio/issues)
+[Installation](#installation) · [Einrichtung](#einrichtung) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-connect/issues)
 
 <img src="docs/beispiel.png" width="850" alt="Geräteseite in Home Assistant mit Beispieldaten">
 
@@ -39,14 +39,14 @@ Das Projekt stammt von einem Entwickler, ist aber mit KI-Unterstützung entstand
 
 Du brauchst Home Assistant ab 2026.3 und ein normales GroupAlarm-Konto.
 
-1. **Einstellungen → Marketplace → Add from link** öffnen und `SillyTuber/groupalarm-hassio` eintragen
+1. **Einstellungen → Marketplace → Add from link** öffnen und `SillyTuber/groupalarm-connect` eintragen
 2. **Groupalarm Connect** installieren und Home Assistant neu starten
 
 <details>
 <summary>Home Assistant 2026.10 oder älter, oder Installation von Hand</summary>
 
 - **HACS:** Dreipunkt-Menü → Benutzerdefinierte Repositories → URL dieses Repositorys, Typ **Integration**
-- **Von Hand:** den Ordner `custom_components/groupalarm_plus` nach `config/custom_components/` kopieren und neu starten
+- **Von Hand:** den Ordner `custom_components/groupalarm_connect` nach `config/custom_components/` kopieren und neu starten
 
 </details>
 

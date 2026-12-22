@@ -1,6 +1,6 @@
 """Konstanten."""
 
-DOMAIN = "groupalarm_plus"
+DOMAIN = "groupalarm_connect"
 CONF_ORGANIZATIONS = "organizations"
 
 # Abfrageintervall in Sekunden

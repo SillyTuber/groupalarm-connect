@@ -1,13 +1,13 @@
 {
-  "domain": "groupalarm_plus",
+  "domain": "groupalarm_connect",
   "name": "Groupalarm Connect",
   "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@SillyTuber"],
   "config_flow": true,
-  "documentation": "https://github.com/SillyTuber/groupalarm-hassio",
+  "documentation": "https://github.com/SillyTuber/groupalarm-connect",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/SillyTuber/groupalarm-hassio/issues",
+  "issue_tracker": "https://github.com/SillyTuber/groupalarm-connect/issues",
   "requirements": [],
-  "version": "2.1.0"
+  "version": "3.0.0"
 }
