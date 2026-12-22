@@ -34,6 +34,8 @@
 > [!IMPORTANT]
 > **Kein Ersatz für Melder oder App.** Die Daten werden alle 30 Sekunden abgefragt. Alarme auslösen kann die Integration nicht.
 
+Das Projekt stammt von einem Entwickler, ist aber mit KI-Unterstützung entstanden. Nicht der gesamte Code wurde von Hand geprüft.
+
 ## Installation
 
 Ab Home Assistant 2026.11 über den eingebauten Marketplace:
