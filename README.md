@@ -13,7 +13,7 @@
 [![Prüfungen](https://img.shields.io/github/actions/workflow/status/SillyTuber/groupalarm-hassio/validate.yml?branch=main&label=Tests&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/SillyTuber/groupalarm-hassio/actions/workflows/validate.yml)
 [![Lizenz MIT](https://img.shields.io/badge/License-MIT-007EC6?style=for-the-badge)](LICENSE)
 
-[Installation](#installation) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-hassio/issues)
+[Installation](#installation) · [Einrichtung](#einrichtung) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-hassio/issues)
 
 <img src="docs/beispiel.png" width="850" alt="Geräteseite in Home Assistant mit Beispieldaten">
 
@@ -27,55 +27,77 @@
 - 🗺️ **Einsatzort auf der Karte**, dazu die Entfernung von deinem Zuhause
 - 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
 - ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
-- ✅ **Zu- und Absagen** direkt aus Home Assistant (optional)
-- 🙋 **Eigene Verfügbarkeit** als Schalter (optional)
 - 📅 **Terminkalender** deiner Organisation
-- 🔑 **Einfache Einrichtung:** API-Schlüssel eingeben, Organisation wählen, fertig
+- ✅ **Zusagen, absagen, Verfügbarkeit ändern** direkt aus Home Assistant (optional)
 
 > [!IMPORTANT]
-> **Kein Ersatz für Melder oder App.** Die Daten werden alle 30 Sekunden abgefragt. Alarme auslösen kann die Integration nicht.
+> **Kein Ersatz für Melder oder App.** Die Daten werden regelmäßig abgefragt und kommen dadurch etwas verzögert an.
 
 Das Projekt stammt von einem Entwickler, ist aber mit KI-Unterstützung entstanden. Nicht der gesamte Code wurde von Hand geprüft.
 
 ## Installation
 
-Ab Home Assistant 2026.11 über den eingebauten Marketplace:
+Du brauchst Home Assistant ab 2026.3 und ein normales GroupAlarm-Konto.
 
-1. **Einstellungen → Marketplace → Add from link** (oben rechts)
-2. `SillyTuber/groupalarm-hassio` eintragen und hinzufügen. Dafür muss GitHub verbunden sein, der Marketplace fragt danach.
-3. **Groupalarm Connect** in der Liste öffnen, installieren und Home Assistant neu starten
-4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Groupalarm Connect**
+1. **Einstellungen → Marketplace → Add from link** öffnen und `SillyTuber/groupalarm-hassio` eintragen
+2. **Groupalarm Connect** installieren und Home Assistant neu starten
 
-Bis 2026.10 über HACS: Dreipunkt-Menü → **Benutzerdefinierte Repositories**, URL dieses Repositorys, Typ **Integration**.
+<details>
+<summary>Home Assistant 2026.10 oder älter, oder Installation von Hand</summary>
 
-Von Hand: den Ordner `custom_components/groupalarm_plus` nach `config/custom_components/` kopieren und neu starten.
+- **HACS:** Dreipunkt-Menü → Benutzerdefinierte Repositories → URL dieses Repositorys, Typ **Integration**
+- **Von Hand:** den Ordner `custom_components/groupalarm_plus` nach `config/custom_components/` kopieren und neu starten
 
-Den API-Schlüssel erstellst du in GroupAlarm unter **Profil → Sicherheit**. Ein normales Nutzerkonto reicht.
+</details>
+
+## Einrichtung
+
+1. In GroupAlarm unter **Profil → Sicherheit** einen API-Schlüssel erstellen
+2. In Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Groupalarm Connect** wählen
+3. Schlüssel eingeben, Organisationen und Abfrageintervall festlegen
+
+### Abfrageintervall
+
+Standard sind **10 Sekunden**, möglich sind 5 bis 300. Ändern kannst du es jederzeit bei der Integration über **Konfigurieren** (Zahnrad).
+
+GroupAlarm nennt in der API-Doku kein Limit. Pro Abfrage gehen bei einer Organisation etwa vier Anfragen raus, je weitere Organisation zwei mehr. Wenn Entitäten immer wieder „Nicht verfügbar“ werden, stell das Intervall höher.
 
 ## Entitäten
 
 Pro Organisation gibt es ein Gerät. Angezeigt wird der neueste laufende Alarm, sonst der zuletzt beendete.
 
+**Alarm**
+
 | Entität | Inhalt |
 |---|---|
 | Alarm aktiv | An, solange ein Alarm läuft |
+| Neuer Alarm | Ereignis, löst je Alarm einmal aus |
 | Stichwort | Name des Einsatzes |
 | Meldung | Alarmtext, ungekürzt im Attribut `text` |
+| Priorität | Schweregrad, dazu Stufe und Farbe als Attribute |
+| Alarmzeit | Beginn, dazu Alarm-ID und Ende als Attribute |
+| Alarmierte Einheiten | Einheiten, Labels und Szenarien |
 | Adresse | Einsatzadresse |
 | Einsatzort | Punkt für die Karte |
 | Entfernung | Luftlinie von deinem Zuhause |
-| Priorität | Schweregrad, dazu Stufe und Farbe als Attribute |
-| Alarmzeit | Beginn, dazu Alarm-ID und Ende als Attribute |
+
+**Rückmeldungen und Organisation**
+
+| Entität | Inhalt |
+|---|---|
 | Zusagen, Absagen, Offen | Anzahl der Rückmeldungen |
 | Meine Rückmeldung | Zugesagt, abgesagt, offen oder nicht alarmiert |
-| Alarmierte Einheiten | Einheiten, Labels und Szenarien |
 | Verfügbare Kräfte | Aktuell verfügbare Personen, Untergruppen eingerechnet |
-| Neuer Alarm | Ereignis, löst je Alarm einmal aus |
 | Termine | Kalender der Organisation, alle 15 Minuten aktualisiert |
-| Alarm zusagen, Alarm absagen * | Knöpfe, nur nutzbar, solange ein Alarm läuft |
-| Ich bin verfügbar * | Schalter, gilt nur für diese Organisation |
 
-\* Ab Werk deaktiviert, weil sie **echte Daten in GroupAlarm ändern**. Zum Einschalten die Entität auf der Geräteseite öffnen → Zahnrad → **Aktiviert**. Vorsicht bei Automationen: Deine Organisation plant mit diesen Angaben.
+**Steuerung (ab Werk deaktiviert)**
+
+| Entität | Wirkung |
+|---|---|
+| Alarm zusagen, Alarm absagen | Sendet deine Rückmeldung, nur nutzbar, solange ein Alarm läuft |
+| Ich bin verfügbar | Ändert deine Verfügbarkeit, nur für diese Organisation |
+
+Diese drei **ändern echte Daten in GroupAlarm**, und deine Organisation plant damit. Zum Einschalten die Entität auf der Geräteseite öffnen → Zahnrad → **Aktiviert**.
 
 Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse und Koordinaten kommen nur, wenn deine Organisation sie mitschickt, manche Werte hängen von deinen Rechten ab.
 
@@ -115,9 +137,8 @@ actions:
 
 ## Datenschutz
 
-Dein API-Schlüssel bleibt in deinem Home Assistant und wird nur an GroupAlarm geschickt. Jeder nutzt seinen eigenen.
-
-Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
+- Dein API-Schlüssel bleibt in deinem Home Assistant und wird nur an GroupAlarm geschickt. Jeder nutzt seinen eigenen.
+- Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
 
 ---
 

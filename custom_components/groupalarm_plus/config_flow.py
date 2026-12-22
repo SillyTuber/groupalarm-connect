@@ -5,10 +5,20 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_TOKEN
+from homeassistant.config_entries import (
+    SOURCE_REAUTH,
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.const import CONF_SCAN_INTERVAL, CONF_TOKEN
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -18,7 +28,13 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import GroupAlarmApi, GroupAlarmAuthError, GroupAlarmError
-from .const import CONF_ORGANIZATIONS, DOMAIN
+from .const import (
+    CONF_ORGANIZATIONS,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MAX_SCAN_INTERVAL,
+    MIN_SCAN_INTERVAL,
+)
 
 TOKEN_SCHEMA = vol.Schema(
     {
@@ -29,10 +45,29 @@ TOKEN_SCHEMA = vol.Schema(
 )
 
 
+SCAN_INTERVAL_SELECTOR = vol.All(
+    NumberSelector(
+        NumberSelectorConfig(
+            min=MIN_SCAN_INTERVAL,
+            max=MAX_SCAN_INTERVAL,
+            step=1,
+            unit_of_measurement="s",
+            mode=NumberSelectorMode.BOX,
+        )
+    ),
+    vol.Coerce(int),
+)
+
+
 class GroupAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
     """Schlüssel prüfen, danach Organisationen auswählen."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> "GroupAlarmOptionsFlow":
+        return GroupAlarmOptionsFlow()
 
     def __init__(self) -> None:
         self._token = ""
@@ -79,6 +114,7 @@ class GroupAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title=self._user_name,
                     data={CONF_TOKEN: self._token, CONF_ORGANIZATIONS: selected},
+                    options={CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]},
                 )
             errors["base"] = "no_selection"
 
@@ -92,7 +128,10 @@ class GroupAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 {
                     vol.Required(
                         CONF_ORGANIZATIONS, default=[o["value"] for o in options]
-                    ): SelectSelector(SelectSelectorConfig(options=options, multiple=True))
+                    ): SelectSelector(SelectSelectorConfig(options=options, multiple=True)),
+                    vol.Required(
+                        CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
+                    ): SCAN_INTERVAL_SELECTOR,
                 }
             ),
             errors=errors,
@@ -103,3 +142,26 @@ class GroupAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Schlüssel abgelaufen oder gelöscht: neuen abfragen."""
         return await self.async_step_user()
+
+
+class GroupAlarmOptionsFlow(OptionsFlowWithReload):
+    """Abfrageintervall nachträglich ändern."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        current = self.config_entry.options.get(
+            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_SCAN_INTERVAL, default=current
+                    ): SCAN_INTERVAL_SELECTOR
+                }
+            ),
+        )

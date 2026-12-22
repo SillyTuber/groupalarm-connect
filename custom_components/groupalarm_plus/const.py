@@ -1,7 +1,9 @@
 """Konstanten."""
 
-from datetime import timedelta
-
 DOMAIN = "groupalarm_plus"
 CONF_ORGANIZATIONS = "organizations"
-SCAN_INTERVAL = timedelta(seconds=30)
+
+# Abfrageintervall in Sekunden
+DEFAULT_SCAN_INTERVAL = 10
+MIN_SCAN_INTERVAL = 5
+MAX_SCAN_INTERVAL = 300

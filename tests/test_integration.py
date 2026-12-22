@@ -235,6 +235,7 @@ async def test_config_flow(hass, aioclient_mock):
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {"token": "test", "organizations": [1]}
+    assert result["options"] == {"scan_interval": 10}
 
 
 async def test_reauth_and_unload(hass, aioclient_mock):
@@ -314,3 +315,16 @@ async def test_calendar(hass, aioclient_mock):
     calendar = state(hass, "calendar", "appointments")
     assert calendar.state == "off"
     assert calendar.attributes["message"] == "Übung"
+
+
+async def test_change_scan_interval(hass, aioclient_mock):
+    mock_api(aioclient_mock, [make_alarm()])
+    entry = await setup(hass)
+    assert entry.runtime_data.update_interval == timedelta(seconds=10)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"scan_interval": 5}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.runtime_data.update_interval == timedelta(seconds=5)

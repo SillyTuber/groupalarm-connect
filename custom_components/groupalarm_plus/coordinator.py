@@ -1,12 +1,12 @@
 """Fragt GroupAlarm regelmäßig ab und bereitet die Daten auf."""
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_TOKEN
+from homeassistant.const import CONF_SCAN_INTERVAL, CONF_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -19,7 +19,7 @@ from .api import (
     GroupAlarmError,
     GroupAlarmForbiddenError,
 )
-from .const import CONF_ORGANIZATIONS, DOMAIN, SCAN_INTERVAL
+from .const import CONF_ORGANIZATIONS, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -130,7 +130,9 @@ class GroupAlarmCoordinator(DataUpdateCoordinator[dict[int, Organization]]):
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=SCAN_INTERVAL,
+            update_interval=timedelta(
+                seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            ),
         )
         self.api = GroupAlarmApi(async_get_clientsession(hass), entry.data[CONF_TOKEN])
         self.user_id = int(entry.unique_id)
