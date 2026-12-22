@@ -60,7 +60,10 @@ Du brauchst Home Assistant ab 2026.3 und ein normales GroupAlarm-Konto.
 
 Standard sind **10 Sekunden**, möglich sind 5 bis 300. Ändern kannst du es jederzeit bei der Integration über **Konfigurieren** (Zahnrad).
 
-GroupAlarm nennt in der API-Doku kein Limit. Pro Abfrage gehen bei einer Organisation etwa vier Anfragen raus, je weitere Organisation zwei mehr. Wenn Entitäten immer wieder „Nicht verfügbar“ werden, stell das Intervall höher.
+> [!NOTE]
+> GroupAlarm erlaubt höchstens **500 API-Anfragen pro Minute**.
+
+Pro Abfrage gehen bei einer Organisation etwa vier Anfragen raus, je weitere Organisation zwei mehr. Bei einer Organisation sind das rund 24 pro Minute mit 10 Sekunden und 48 mit 5 Sekunden. Nutzt du GroupAlarm noch mit anderen Programmen über die API, stell das Intervall lieber höher.
 
 ## Entitäten
 

@@ -16,7 +16,7 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "scan_interval": "Wie oft GroupAlarm abgefragt wird. 5 Sekunden sind das Minimum, 10 empfohlen."
+          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 5 Sekunden, empfohlen 10. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
         }
       }
     },
@@ -126,7 +126,7 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "scan_interval": "Wie oft GroupAlarm abgefragt wird. 5 Sekunden sind das Minimum, 10 empfohlen."
+          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 5 Sekunden, empfohlen 10. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
         }
       }
     }
