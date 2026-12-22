@@ -53,20 +53,21 @@ class Organization:
 
     name: str
     available: int | None = None
+    own_available: bool | None = None
     alarm: Alarm | None = None
     newest_id: int | None = None
     # Alarme, die seit der letzten Abfrage dazugekommen sind.
     new_alarms: list[Alarm] = field(default_factory=list)
 
 
-def _time(value: str | None) -> datetime | None:
+def parse_time(value: str | None) -> datetime | None:
     """Zeitstempel lesen. GroupAlarm meldet "nicht gesetzt" auch als Jahr 1."""
     parsed = dt_util.parse_datetime(value) if value else None
     return parsed if parsed and parsed.year > 1 else None
 
 
 def _is_active(raw: dict[str, Any]) -> bool:
-    end = _time(raw.get("endDate"))
+    end = parse_time(raw.get("endDate"))
     return end is None or end > dt_util.utcnow()
 
 
@@ -107,8 +108,8 @@ def _parse_alarm(raw: dict[str, Any], user_id: int) -> Alarm:
         latitude=latitude,
         longitude=longitude,
         severity=event.get("severity") or {},
-        start=_time(raw.get("startDate")),
-        end=_time(raw.get("endDate")),
+        start=parse_time(raw.get("startDate")),
+        end=parse_time(raw.get("endDate")),
         feedback=quantity
         and {k: quantity.get(k, 0) for k in ("positive", "negative", "unknown")},
         own_feedback=_own_feedback(raw, user_id),
@@ -143,6 +144,7 @@ class GroupAlarmCoordinator(DataUpdateCoordinator[dict[int, Organization]]):
                 for org in await self.api.organizations()
                 if org["id"] in selected
             }
+            await self._add_own_availability(data)
         except GroupAlarmAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except GroupAlarmError as err:
@@ -156,11 +158,26 @@ class GroupAlarmCoordinator(DataUpdateCoordinator[dict[int, Organization]]):
                 )
         return data
 
+    async def _add_own_availability(self, data: dict[int, Organization]) -> None:
+        """Nebensache: Ein Fehler hier darf die Alarme nicht aufhalten."""
+        try:
+            own = await self.api.availability()
+        except GroupAlarmError as err:
+            _LOGGER.debug("Verfügbarkeit nicht abrufbar: %s", err)
+            return
+        # Ohne Organisation (0) ist es die allgemeine Einstellung des Kontos.
+        preferences = {a.get("organizationID") or 0: a.get("preference") for a in own}
+        for org_id, org in data.items():
+            org.own_available = preferences.get(org_id, preferences.get(0))
+
     async def _organization(self, raw: dict[str, Any]) -> Organization:
         org_id = raw["id"]
         org = Organization(
             name=raw["name"],
-            available=(raw.get("availableUsers") or {}).get("countAvailable"),
+            # "Total" zählt Untergruppen mit.
+            available=(
+                raw.get("availableUsersTotal") or raw.get("availableUsers") or {}
+            ).get("countAvailable"),
         )
         try:
             alarms = await self.api.alarms(org_id)

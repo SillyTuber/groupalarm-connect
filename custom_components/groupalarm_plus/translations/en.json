@@ -94,6 +94,24 @@
       "available_users": {
         "name": "Available users"
       }
+    },
+    "button": {
+      "accept": {
+        "name": "Accept alarm"
+      },
+      "decline": {
+        "name": "Decline alarm"
+      }
+    },
+    "calendar": {
+      "appointments": {
+        "name": "Appointments"
+      }
+    },
+    "switch": {
+      "own_availability": {
+        "name": "I am available"
+      }
     }
   }
 }

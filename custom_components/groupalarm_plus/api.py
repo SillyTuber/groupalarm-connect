@@ -1,5 +1,6 @@
-"""Schlanker, nur lesender Client für die GroupAlarm-API."""
+"""Schlanker Client für die GroupAlarm-API."""
 
+from datetime import UTC, datetime
 from typing import Any
 
 import aiohttp
@@ -27,11 +28,15 @@ class GroupAlarmApi:
         self._headers = {"Personal-Access-Token": token}
 
     async def _get(self, path: str, **params: Any) -> Any:
+        return await self._request("GET", path, params=params)
+
+    async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         try:
-            async with self._session.get(
+            async with self._session.request(
+                method,
                 f"{BASE_URL}/{path}",
                 headers=self._headers,
-                params=params,
+                **kwargs,
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if resp.status == 401:
@@ -39,7 +44,7 @@ class GroupAlarmApi:
                 if resp.status == 403:
                     raise GroupAlarmForbiddenError(f"Kein Zugriff auf {path}")
                 resp.raise_for_status()
-                return await resp.json()
+                return await resp.json() if method == "GET" else None
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise GroupAlarmError(f"{path}: {err or type(err).__name__}") from err
 
@@ -56,3 +61,41 @@ class GroupAlarmApi:
     async def alarm(self, alarm_id: int) -> dict[str, Any]:
         """Einzelner Alarm, Platzhalter im Text sind für den Nutzer ersetzt."""
         return await self._get(f"alarm/{alarm_id}", update_for_user="true")
+
+    async def availability(self) -> list[dict[str, Any]]:
+        """Eigene Verfügbarkeit, allgemein und je Organisation."""
+        return await self._get("user/availability") or []
+
+    async def appointments(
+        self, organization_id: int, start: datetime, end: datetime
+    ) -> list[dict[str, Any]]:
+        return (
+            await self._get(
+                "appointments/calendar",
+                type="organization",
+                organization_id=organization_id,
+                start=start.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                end=end.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            )
+            or []
+        )
+
+    async def send_feedback(self, alarm_id: int, user_id: int, response: bool) -> None:
+        await self._request(
+            "POST",
+            "messaging/feedback",
+            json={"alarmID": alarm_id, "userID": user_id, "response": response},
+        )
+
+    async def set_availability(
+        self, organization_id: int, user_id: int, available: bool
+    ) -> None:
+        await self._request(
+            "PUT",
+            "user/availability",
+            json={
+                "organizationID": organization_id,
+                "userID": user_id,
+                "preference": available,
+            },
+        )

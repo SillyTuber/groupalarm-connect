@@ -63,6 +63,20 @@ def mock_api(aioclient_mock, alarms, second_org_status=200):
         json={"alarms": None},
         status=second_org_status,
     )
+    aioclient_mock.get(
+        f"{BASE_URL}/user/availability",
+        json=[{"userID": 7, "preference": True}],
+    )
+    aioclient_mock.get(
+        f"{BASE_URL}/appointments/calendar",
+        json=[
+            {
+                "name": "Übung",
+                "startDate": "2099-01-01T18:00:00Z",
+                "endDate": "2099-01-01T20:00:00Z",
+            }
+        ],
+    )
     for item in alarms:
         aioclient_mock.get(
             f"{BASE_URL}/alarm/{item['id']}?update_for_user=true", json=item
@@ -240,3 +254,58 @@ async def test_reauth_and_unload(hass, aioclient_mock):
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+@pytest.fixture
+def all_enabled(entity_registry_enabled_by_default):
+    """Auch ab Werk deaktivierte Entitäten anlegen."""
+
+
+async def test_disabled_by_default(hass, aioclient_mock):
+    mock_api(aioclient_mock, [make_alarm()])
+    await setup(hass)
+    assert state(hass, "button", "accept") is None
+    assert state(hass, "button", "decline") is None
+    assert state(hass, "switch", "own_availability") is None
+
+
+@pytest.mark.parametrize(("key", "response"), [("accept", True), ("decline", False)])
+async def test_feedback(hass, aioclient_mock, all_enabled, key, response):
+    mock_api(aioclient_mock, [make_alarm()])
+    aioclient_mock.post(f"{BASE_URL}/messaging/feedback", json={"success": True})
+    await setup(hass)
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": state(hass, "button", key).entity_id},
+        blocking=True,
+    )
+    posts = [call[2] for call in aioclient_mock.mock_calls if call[0].upper() == "POST"]
+    assert posts == [{"alarmID": 100, "userID": 7, "response": response}]
+
+
+async def test_no_feedback_without_alarm(hass, aioclient_mock, all_enabled):
+    mock_api(aioclient_mock, [make_alarm(endDate=ENDED)])
+    await setup(hass)
+    assert state(hass, "button", "accept").state == "unavailable"
+
+
+async def test_own_availability(hass, aioclient_mock, all_enabled):
+    mock_api(aioclient_mock, [make_alarm()])
+    aioclient_mock.put(f"{BASE_URL}/user/availability", text="")
+    await setup(hass)
+    switch = state(hass, "switch", "own_availability")
+    assert switch.state == "on"
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": switch.entity_id}, blocking=True
+    )
+    puts = [call[2] for call in aioclient_mock.mock_calls if call[0].upper() == "PUT"]
+    assert puts == [{"organizationID": 1, "userID": 7, "preference": False}]
+
+
+async def test_calendar(hass, aioclient_mock):
+    mock_api(aioclient_mock, [make_alarm()])
+    await setup(hass)
+    calendar = state(hass, "calendar", "appointments")
+    assert calendar.state == "off"
+    assert calendar.attributes["message"] == "Übung"

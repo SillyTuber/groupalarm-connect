@@ -26,10 +26,13 @@
 - 🗺️ **Einsatzort auf der Karte**, dazu die Entfernung von deinem Zuhause
 - 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
 - ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
+- ✅ **Zu- und Absagen** direkt aus Home Assistant (optional)
+- 🙋 **Eigene Verfügbarkeit** als Schalter (optional)
+- 📅 **Terminkalender** deiner Organisation
 - 🔑 **Einfache Einrichtung:** API-Schlüssel eingeben, Organisation wählen, fertig
 
 > [!IMPORTANT]
-> **Kein Ersatz für Melder oder App.** Die Daten werden alle 30 Sekunden abgefragt. Die Integration liest nur und verschickt keine Rückmeldungen oder Alarme.
+> **Kein Ersatz für Melder oder App.** Die Daten werden alle 30 Sekunden abgefragt. Alarme auslösen kann die Integration nicht.
 
 ## Installation
 
@@ -63,8 +66,13 @@ Pro Organisation gibt es ein Gerät. Angezeigt wird der neueste laufende Alarm, 
 | Zusagen, Absagen, Offen | Anzahl der Rückmeldungen |
 | Meine Rückmeldung | Zugesagt, abgesagt, offen oder nicht alarmiert |
 | Alarmierte Einheiten | Einheiten, Labels und Szenarien |
-| Verfügbare Kräfte | Aktuell verfügbare Personen |
+| Verfügbare Kräfte | Aktuell verfügbare Personen, Untergruppen eingerechnet |
 | Neuer Alarm | Ereignis, löst je Alarm einmal aus |
+| Termine | Kalender der Organisation, alle 15 Minuten aktualisiert |
+| Alarm zusagen, Alarm absagen * | Knöpfe, nur nutzbar, solange ein Alarm läuft |
+| Ich bin verfügbar * | Schalter, gilt nur für diese Organisation |
+
+\* Ab Werk deaktiviert, weil sie **echte Daten in GroupAlarm ändern**. Zum Einschalten die Entität auf der Geräteseite öffnen → Zahnrad → **Aktiviert**. Vorsicht bei Automationen: Deine Organisation plant mit diesen Angaben.
 
 Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse und Koordinaten kommen nur, wenn deine Organisation sie mitschickt, manche Werte hängen von deinen Rechten ab.
 
@@ -103,6 +111,8 @@ actions:
 ```
 
 ## Datenschutz
+
+Dein API-Schlüssel bleibt in deinem Home Assistant und wird nur an GroupAlarm geschickt. Jeder nutzt seinen eigenen.
 
 Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
 

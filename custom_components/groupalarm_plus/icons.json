@@ -1,6 +1,9 @@
 {
   "entity": {
     "binary_sensor": { "active": { "default": "mdi:bell-outline", "state": { "on": "mdi:bell-ring" } } },
+    "button": { "accept": { "default": "mdi:check-bold" }, "decline": { "default": "mdi:close-thick" } },
+    "calendar": { "appointments": { "default": "mdi:calendar" } },
+    "switch": { "own_availability": { "default": "mdi:account-clock", "state": { "on": "mdi:account-check" } } },
     "device_tracker": { "location": { "default": "mdi:fire-truck" } },
     "event": { "new_alarm": { "default": "mdi:alarm-light" } },
     "sensor": {

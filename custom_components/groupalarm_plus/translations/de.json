@@ -94,6 +94,24 @@
       "available_users": {
         "name": "Verfügbare Kräfte"
       }
+    },
+    "button": {
+      "accept": {
+        "name": "Alarm zusagen"
+      },
+      "decline": {
+        "name": "Alarm absagen"
+      }
+    },
+    "calendar": {
+      "appointments": {
+        "name": "Termine"
+      }
+    },
+    "switch": {
+      "own_availability": {
+        "name": "Ich bin verfügbar"
+      }
     }
   }
 }
