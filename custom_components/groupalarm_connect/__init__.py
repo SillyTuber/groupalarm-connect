@@ -12,7 +12,6 @@ from .const import DOMAIN
 from .coordinator import GroupAlarmConfigEntry, GroupAlarmCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-MAP_CARD = "map_card.js"
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -32,12 +31,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         from homeassistant.components.frontend import add_extra_js_url
         from homeassistant.components.http import StaticPathConfig
 
-        url = f"/{DOMAIN}/{MAP_CARD}"
+        url = f"/{DOMAIN}"
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(url, str(Path(__file__).parent / MAP_CARD), True)]
+            [StaticPathConfig(url, str(Path(__file__).parent / "www"), True)]
         )
         version = (await async_get_integration(hass, DOMAIN)).version
-        add_extra_js_url(hass, f"{url}?v={version}")
+        add_extra_js_url(hass, f"{url}/map_card.js?v={version}")
     return True
 
 

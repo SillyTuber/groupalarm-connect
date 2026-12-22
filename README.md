@@ -24,7 +24,7 @@
 ## Was es kann
 
 - 🚨 **Alarm auf einen Blick:** Stichwort, Meldung, Adresse, Alarmzeit und alarmierte Einheiten
-- 🗺️ **Einsatzkarte fürs Dashboard** im Stil von Home Assistant, auch als Bild für Push-Nachrichten, dazu die Entfernung von deinem Zuhause
+- 🗺️ **Einstellbare Einsatzkarte** mit Satellitenbild, DWD-Wetter, Hydranten und mehr, dazu die Entfernung von deinem Zuhause
 - 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
 - ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
 - 📅 **Terminkalender** deiner Organisation
@@ -118,12 +118,19 @@ Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse u
 
 Die Entitäts-IDs hängen vom Namen deiner Organisation ab.
 
-**Einsatzkarte:** Auf dem Dashboard „Karte hinzufügen“ wählen und nach **Groupalarm Einsatzkarte** suchen. Sie zeigt die Einsatzorte aller eingerichteten Organisationen und dein Zuhause. Für nur eine Organisation:
+**Einsatzkarte:** Auf dem Dashboard „Karte hinzufügen“ wählen und nach **Groupalarm Einsatzkarte** suchen. Alles lässt sich direkt in der Oberfläche einstellen:
 
-```yaml
-type: custom:groupalarm-map-card
-entity: device_tracker.meine_feuerwehr_einsatzort
-```
+| Einstellung | Auswahl |
+|---|---|
+| Einsatzort | Eine Organisation oder alle |
+| Kartenstil | OpenStreetMap, Basemap (DE) und VersaTiles Satellit, teils auch dunkel, grau oder binär |
+| DWD Layer | Niederschlagsradar, Radarkomposit, Wetterwarnungen, Blitzdichte und mehr |
+| Zusätzliche Layer | OpenSeaMap, Sammelpunkte, Löschwasserentnahmestellen, Defibrillatoren, Durchfahrtsbeschränkungen |
+| Zoomstufe | 5 (weit weg) bis 19 (ganz nah) |
+| Darstellung | Titel, Höhe, Symbol und Farbe des Einsatzorts, Zuhause anzeigen |
+| GeoJSON-URL | Eigene Daten einblenden, der Server muss den Abruf aus dem Browser erlauben |
+
+Hydranten und andere Punkte stammen aus OpenStreetMap und erscheinen ab Zoomstufe 14. Sie können fehlen oder veraltet sein, und der öffentliche Server dafür ist manchmal überlastet.
 
 Einsatz auf dem Dashboard, mit Karte und Rückfrage bei Zu- und Absage:
 
@@ -174,7 +181,7 @@ actions:
 ## Datenschutz
 
 - Dein API-Schlüssel bleibt in deinem Home Assistant und wird nur an GroupAlarm geschickt. Jeder nutzt seinen eigenen.
-- Für die Einsatzkarte lädt Home Assistant Kartenausschnitte von OpenStreetMap, sobald das Bild angezeigt wird. Dabei erfährt OpenStreetMap den ungefähren Einsatzort. Wenn du das nicht möchtest, deaktiviere die Entität „Einsatzkarte“.
+- Karten laden ihre Ausschnitte von den gewählten Diensten: OpenStreetMap, basemap.de, VersaTiles, DWD, OpenSeaMap und für Hydranten und andere Punkte Overpass. Diese erfahren dabei den ungefähren Einsatzort. Wenn du das nicht möchtest, nutze die Dashboard-Karte nicht und deaktiviere die Entität „Einsatzkarte“.
 - Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
 
 ---

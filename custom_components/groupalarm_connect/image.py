@@ -28,6 +28,23 @@ ZOOM = 16
 TILE = 256
 WIDTH, HEIGHT = 768, 512
 
+# Umriss und Innenfläche von mdi:fire in einem Raster von 24 x 24
+# fmt: off
+FLAME = (
+    ((17.7, 11.2), (16.9, 10.4), (15.6, 9.4), (14.8, 8.7), (14.1, 7.7), (13.6, 6.6),
+     (13.4, 5.4), (13.5, 4.2), (13.9, 3.0), (12.4, 3.7), (11.5, 4.3), (10.1, 5.7),
+     (9.1, 7.4), (8.6, 9.3), (8.6, 11.3), (9.1, 13.2), (9.1, 13.8), (8.7, 14.1),
+     (8.1, 13.9), (7.4, 12.8), (7.0, 10.7), (7.5, 8.6), (6.5, 9.6), (5.8, 10.7),
+     (5.3, 11.9), (5.0, 13.2), (5.0, 14.5), (5.3, 16.0), (6.0, 17.7), (6.7, 18.7),
+     (7.6, 19.5), (8.7, 20.2), (9.8, 20.7), (11.0, 20.9), (12.3, 21.0), (13.5, 20.9),
+     (14.8, 20.6), (16.0, 20.1), (17.0, 19.3), (18.0, 18.2), (18.6, 16.9), (19.0, 15.6),
+     (18.9, 14.1), (18.6, 12.7), (18.1, 11.8)),
+    ((14.5, 17.5), (13.4, 18.1), (12.1, 18.2), (10.9, 17.7), (10.5, 17.3), (11.7, 16.7),
+     (12.4, 15.8), (12.7, 14.8), (12.5, 13.9), (12.3, 13.0), (12.3, 11.8), (12.5, 10.9),
+     (13.1, 12.0), (14.2, 13.0), (15.1, 14.1), (15.4, 15.2), (15.3, 16.2)),
+)
+# fmt: on
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -61,9 +78,13 @@ def _compose(corner: tuple[int, int], tiles: dict[tuple[int, int], bytes]) -> by
     image = ImageEnhance.Color(image).enhance(0.45)
     image = Image.blend(image, Image.new("RGB", image.size, "white"), 0.25)
     draw = ImageDraw.Draw(image)
-    x, y = WIDTH // 2, HEIGHT // 2
-    draw.ellipse((x - 24, y - 24, x + 24, y + 24), fill="white", outline="#03A9F4", width=3)
-    draw.ellipse((x - 9, y - 9, x + 9, y + 9), fill="#DB4437")
+    outer, inner = (
+        [(WIDTH / 2 + (x - 12) * 2.2, HEIGHT / 2 + (y - 21) * 2.2) for x, y in shape]
+        for shape in FLAME
+    )
+    draw.line([*outer, *outer[:2]], fill="white", width=6, joint="curve")
+    draw.polygon(outer, fill="black")
+    draw.polygon(inner, fill="white")
 
     text, font = "© OpenStreetMap-Mitwirkende", ImageFont.load_default(12)
     box = draw.textbbox((WIDTH - 6, HEIGHT - 5), text, font=font, anchor="rs")
