@@ -1,6 +1,7 @@
 """Tests gegen eine nachgestellte GroupAlarm-API."""
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
@@ -257,8 +258,12 @@ async def test_reauth_and_unload(hass, aioclient_mock):
 
 
 @pytest.fixture
-def all_enabled(entity_registry_enabled_by_default):
+def all_enabled():
     """Auch ab Werk deaktivierte Entitäten anlegen."""
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default", True
+    ):
+        yield
 
 
 async def test_disabled_by_default(hass, aioclient_mock):
