@@ -6,6 +6,7 @@
     "switch": { "own_availability": { "default": "mdi:account-clock", "state": { "on": "mdi:account-check" } } },
     "device_tracker": { "location": { "default": "mdi:fire-truck" } },
     "event": { "new_alarm": { "default": "mdi:alarm-light" } },
+    "image": { "map": { "default": "mdi:map" } },
     "sensor": {
       "keyword": { "default": "mdi:alarm-light" },
       "message": { "default": "mdi:message-alert" },

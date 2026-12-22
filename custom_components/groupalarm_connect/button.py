@@ -26,9 +26,7 @@ async def async_setup_entry(
 
 
 class FeedbackButton(GroupAlarmEntity, ButtonEntity):
-    """Sendet eine echte Rückmeldung, deshalb ab Werk deaktiviert."""
-
-    _attr_entity_registry_enabled_default = False
+    """Sendet eine echte Rückmeldung an GroupAlarm."""
 
     def __init__(
         self, coordinator: GroupAlarmCoordinator, org_id: int, key: str, response: bool

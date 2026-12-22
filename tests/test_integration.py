@@ -1,8 +1,12 @@
 """Tests gegen eine nachgestellte GroupAlarm-API."""
 
 from datetime import timedelta
-from unittest.mock import patch
+from io import BytesIO
+import re
 
+from PIL import Image
+
+from homeassistant.components.image import async_get_image
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -235,7 +239,7 @@ async def test_config_flow(hass, aioclient_mock):
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {"token": "test", "organizations": [1]}
-    assert result["options"] == {"scan_interval": 10}
+    assert result["options"] == {"scan_interval": 5}
 
 
 async def test_reauth_and_unload(hass, aioclient_mock):
@@ -258,25 +262,8 @@ async def test_reauth_and_unload(hass, aioclient_mock):
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
-@pytest.fixture
-def all_enabled():
-    """Auch ab Werk deaktivierte Entitäten anlegen."""
-    with patch(
-        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default", True
-    ):
-        yield
-
-
-async def test_disabled_by_default(hass, aioclient_mock):
-    mock_api(aioclient_mock, [make_alarm()])
-    await setup(hass)
-    assert state(hass, "button", "accept") is None
-    assert state(hass, "button", "decline") is None
-    assert state(hass, "switch", "own_availability") is None
-
-
 @pytest.mark.parametrize(("key", "response"), [("accept", True), ("decline", False)])
-async def test_feedback(hass, aioclient_mock, all_enabled, key, response):
+async def test_feedback(hass, aioclient_mock, key, response):
     mock_api(aioclient_mock, [make_alarm()])
     aioclient_mock.post(f"{BASE_URL}/messaging/feedback", json={"success": True})
     await setup(hass)
@@ -290,13 +277,13 @@ async def test_feedback(hass, aioclient_mock, all_enabled, key, response):
     assert posts == [{"alarmID": 100, "userID": 7, "response": response}]
 
 
-async def test_no_feedback_without_alarm(hass, aioclient_mock, all_enabled):
+async def test_no_feedback_without_alarm(hass, aioclient_mock):
     mock_api(aioclient_mock, [make_alarm(endDate=ENDED)])
     await setup(hass)
     assert state(hass, "button", "accept").state == "unavailable"
 
 
-async def test_own_availability(hass, aioclient_mock, all_enabled):
+async def test_own_availability(hass, aioclient_mock):
     mock_api(aioclient_mock, [make_alarm()])
     aioclient_mock.put(f"{BASE_URL}/user/availability", text="")
     await setup(hass)
@@ -320,11 +307,32 @@ async def test_calendar(hass, aioclient_mock):
 async def test_change_scan_interval(hass, aioclient_mock):
     mock_api(aioclient_mock, [make_alarm()])
     entry = await setup(hass)
-    assert entry.runtime_data.update_interval == timedelta(seconds=10)
+    assert entry.runtime_data.update_interval == timedelta(seconds=5)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 5}
+        result["flow_id"], {"scan_interval": 1}
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.runtime_data.update_interval == timedelta(seconds=5)
+    assert entry.runtime_data.update_interval == timedelta(seconds=1)
+
+
+async def test_map(hass, aioclient_mock):
+    mock_api(aioclient_mock, [make_alarm()])
+    tile = BytesIO()
+    Image.new("RGB", (256, 256), "green").save(tile, "PNG")
+    aioclient_mock.get(
+        re.compile(r"https://tile\.openstreetmap\.org/16/.*"), content=tile.getvalue()
+    )
+    await setup(hass)
+    result = await async_get_image(hass, state(hass, "image", "map").entity_id)
+    assert result.content_type == "image/png"
+    with Image.open(BytesIO(result.content)) as image:
+        assert image.size == (768, 512)
+        assert image.getpixel((5, 5)) == (0, 128, 0)
+
+
+async def test_no_map_without_location(hass, aioclient_mock):
+    mock_api(aioclient_mock, [make_alarm(optionalContent=None)])
+    await setup(hass)
+    assert state(hass, "image", "map").state == "unknown"

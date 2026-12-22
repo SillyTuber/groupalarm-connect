@@ -24,11 +24,11 @@
 ## Was es kann
 
 - 🚨 **Alarm auf einen Blick:** Stichwort, Meldung, Adresse, Alarmzeit und alarmierte Einheiten
-- 🗺️ **Einsatzort auf der Karte**, dazu die Entfernung von deinem Zuhause
+- 🗺️ **Fertige Einsatzkarte** als Bild, dazu der Einsatzort für die HA-Karte und die Entfernung von deinem Zuhause
 - 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
 - ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
 - 📅 **Terminkalender** deiner Organisation
-- ✅ **Zusagen, absagen, Verfügbarkeit ändern** direkt aus Home Assistant (optional)
+- ✅ **Zusagen, absagen, Verfügbarkeit ändern** direkt aus Home Assistant
 
 > [!IMPORTANT]
 > **Kein Ersatz für Melder oder App.** Die Daten werden regelmäßig abgefragt und kommen dadurch etwas verzögert an.
@@ -58,12 +58,21 @@ Du brauchst Home Assistant ab 2026.3 und ein normales GroupAlarm-Konto.
 
 ### Abfrageintervall
 
-Standard sind **10 Sekunden**, möglich sind 5 bis 300. Ändern kannst du es jederzeit bei der Integration über **Konfigurieren** (Zahnrad).
+Empfohlen und Standard sind **5 Sekunden**, möglich sind 1 bis 300. Ändern kannst du es jederzeit bei der Integration über **Konfigurieren** (Zahnrad).
 
 > [!NOTE]
 > GroupAlarm erlaubt höchstens **500 API-Anfragen pro Minute**.
 
-Pro Abfrage gehen bei einer Organisation etwa vier Anfragen raus, je weitere Organisation zwei mehr. Bei einer Organisation sind das rund 24 pro Minute mit 10 Sekunden und 48 mit 5 Sekunden. Nutzt du GroupAlarm noch mit anderen Programmen über die API, stell das Intervall lieber höher.
+Pro Abfrage gehen bei einer Organisation etwa vier Anfragen raus, je weitere Organisation zwei mehr. So viele Anfragen pro Minute sind das höchstens:
+
+| Organisationen | alle 5 Sekunden | jede Sekunde |
+|---|---|---|
+| 1 | 48 | 240 |
+| 2 | 72 | 360 |
+| 3 | 96 | 480 |
+| 4 | 120 | 600, **über dem Limit** |
+
+Nutzt du GroupAlarm noch mit anderen Programmen über die API, stell das Intervall lieber höher.
 
 ## Entitäten
 
@@ -81,7 +90,8 @@ Pro Organisation gibt es ein Gerät. Angezeigt wird der neueste laufende Alarm, 
 | Alarmzeit | Beginn, dazu Alarm-ID und Ende als Attribute |
 | Alarmierte Einheiten | Einheiten, Labels und Szenarien |
 | Adresse | Einsatzadresse |
-| Einsatzort | Punkt für die Karte |
+| Einsatzkarte | Kartenbild mit markiertem Einsatzort |
+| Einsatzort | Punkt für die Karte von Home Assistant |
 | Entfernung | Luftlinie von deinem Zuhause |
 
 **Rückmeldungen und Organisation**
@@ -93,14 +103,14 @@ Pro Organisation gibt es ein Gerät. Angezeigt wird der neueste laufende Alarm, 
 | Verfügbare Kräfte | Aktuell verfügbare Personen, Untergruppen eingerechnet |
 | Termine | Kalender der Organisation, alle 15 Minuten aktualisiert |
 
-**Steuerung (ab Werk deaktiviert)**
+**Steuerung**
 
 | Entität | Wirkung |
 |---|---|
 | Alarm zusagen, Alarm absagen | Sendet deine Rückmeldung, nur nutzbar, solange ein Alarm läuft |
 | Ich bin verfügbar | Ändert deine Verfügbarkeit, nur für diese Organisation |
 
-Diese drei **ändern echte Daten in GroupAlarm**, und deine Organisation plant damit. Zum Einschalten die Entität auf der Geräteseite öffnen → Zahnrad → **Aktiviert**.
+Diese drei **ändern echte Daten in GroupAlarm**, und deine Organisation plant damit. Auf einem Dashboard schützt eine Rückfrage vor versehentlichem Tippen, siehe [Beispiele](#beispiele). Wenn du sie nicht brauchst, kannst du sie auf der Geräteseite deaktivieren.
 
 Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse und Koordinaten kommen nur, wenn deine Organisation sie mitschickt, manche Werte hängen von deinen Rechten ab.
 
@@ -108,7 +118,34 @@ Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse u
 
 Die Entitäts-IDs hängen vom Namen deiner Organisation ab.
 
-Karte:
+Einsatz auf dem Dashboard, mit Karte und Rückfrage bei Zu- und Absage:
+
+```yaml
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: image.meine_feuerwehr_einsatzkarte
+    show_state: false
+  - type: entities
+    entities:
+      - sensor.meine_feuerwehr_stichwort
+      - sensor.meine_feuerwehr_adresse
+      - sensor.meine_feuerwehr_entfernung
+  - type: horizontal-stack
+    cards:
+      - type: button
+        entity: button.meine_feuerwehr_alarm_zusagen
+        tap_action:
+          action: toggle
+          confirmation: true
+      - type: button
+        entity: button.meine_feuerwehr_alarm_absagen
+        tap_action:
+          action: toggle
+          confirmation: true
+```
+
+Bewegliche Karte von Home Assistant:
 
 ```yaml
 type: map
@@ -141,6 +178,7 @@ actions:
 ## Datenschutz
 
 - Dein API-Schlüssel bleibt in deinem Home Assistant und wird nur an GroupAlarm geschickt. Jeder nutzt seinen eigenen.
+- Für die Einsatzkarte lädt Home Assistant Kartenausschnitte von OpenStreetMap, sobald das Bild angezeigt wird. Dabei erfährt OpenStreetMap den ungefähren Einsatzort. Wenn du das nicht möchtest, deaktiviere die Entität „Einsatzkarte“.
 - Einsatzdaten können personenbezogen sein und landen im Verlauf von Home Assistant. Wenn du das nicht möchtest, schließe die Entitäten in der `recorder`-Konfiguration aus.
 
 ---

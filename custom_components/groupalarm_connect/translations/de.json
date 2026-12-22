@@ -16,7 +16,7 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 5 Sekunden, empfohlen 10. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
+          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 1 Sekunde, empfohlen 5. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
         }
       }
     },
@@ -116,6 +116,11 @@
       "own_availability": {
         "name": "Ich bin verfügbar"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Einsatzkarte"
+      }
     }
   },
   "options": {
@@ -126,7 +131,7 @@
           "scan_interval": "Abfrageintervall"
         },
         "data_description": {
-          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 5 Sekunden, empfohlen 10. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
+          "scan_interval": "Wie oft GroupAlarm abgefragt wird: mindestens 1 Sekunde, empfohlen 5. GroupAlarm erlaubt höchstens 500 API-Anfragen pro Minute."
         }
       }
     }

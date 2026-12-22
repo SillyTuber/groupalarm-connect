@@ -27,9 +27,6 @@ async def async_setup_entry(
 class OwnAvailability(GroupAlarmEntity, SwitchEntity):
     """An, wenn der Nutzer für diese Organisation verfügbar ist."""
 
-    # Ändert echte Einsatzdaten, deshalb ab Werk deaktiviert.
-    _attr_entity_registry_enabled_default = False
-
     @property
     def is_on(self) -> bool | None:
         return self.organization.own_available

@@ -1,0 +1,145 @@
+"""Kartenbild mit dem Einsatzort, zusammengesetzt aus OpenStreetMap-Kacheln."""
+
+import asyncio
+from io import BytesIO
+import logging
+import math
+
+import aiohttp
+from PIL import Image, ImageDraw, ImageFont
+
+from homeassistant.components.image import ImageEntity
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .coordinator import GroupAlarmConfigEntry, GroupAlarmCoordinator
+from .entity import GroupAlarmEntity
+
+_LOGGER = logging.getLogger(__name__)
+
+TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+# OpenStreetMap verlangt, dass sich Programme zu erkennen geben.
+HEADERS = {
+    "User-Agent": "groupalarm-connect (+https://github.com/SillyTuber/groupalarm-connect)"
+}
+ZOOM = 16
+TILE = 256
+WIDTH, HEIGHT = 768, 512
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: GroupAlarmConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    coordinator = entry.runtime_data
+    async_add_entities(
+        AlarmMap(hass, coordinator, org_id, "map") for org_id in coordinator.data
+    )
+
+
+def _corner(latitude: float, longitude: float) -> tuple[int, int]:
+    """Linke obere Bildecke in Kartenpixeln, der Einsatzort liegt mittig."""
+    size = TILE * 2**ZOOM
+    lat = math.radians(max(-85.0, min(85.0, latitude)))
+    x = (longitude + 180) / 360 * size
+    y = (1 - math.asinh(math.tan(lat)) / math.pi) / 2 * size
+    return int(x - WIDTH / 2), int(y - HEIGHT / 2)
+
+
+def _compose(corner: tuple[int, int], tiles: dict[tuple[int, int], bytes]) -> bytes:
+    """Kacheln zusammensetzen, Markierung und Quellenangabe einzeichnen."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), "#dddddd")
+    for (x, y), data in tiles.items():
+        with Image.open(BytesIO(data)) as tile:
+            image.paste(
+                tile.convert("RGB"), (x * TILE - corner[0], y * TILE - corner[1])
+            )
+    draw = ImageDraw.Draw(image)
+    x, y = WIDTH // 2, HEIGHT // 2
+    draw.polygon([(x - 13, y - 26), (x + 13, y - 26), (x, y)], fill="#C62828")
+    draw.ellipse(
+        (x - 18, y - 54, x + 18, y - 18), fill="#C62828", outline="white", width=3
+    )
+    draw.ellipse((x - 6, y - 42, x + 6, y - 30), fill="white")
+
+    text, font = "© OpenStreetMap-Mitwirkende", ImageFont.load_default(12)
+    box = draw.textbbox((WIDTH - 6, HEIGHT - 5), text, font=font, anchor="rs")
+    draw.rectangle((box[0] - 5, box[1] - 4, WIDTH, HEIGHT), fill="white")
+    draw.text((WIDTH - 6, HEIGHT - 5), text, font=font, fill="#333333", anchor="rs")
+
+    output = BytesIO()
+    image.save(output, "PNG")
+    return output.getvalue()
+
+
+async def _render(hass: HomeAssistant, latitude: float, longitude: float) -> bytes:
+    session = async_get_clientsession(hass)
+    left, top = corner = _corner(latitude, longitude)
+
+    async def load(x: int, y: int) -> bytes:
+        async with session.get(
+            TILE_URL.format(z=ZOOM, x=x, y=y),
+            headers=HEADERS,
+            timeout=aiohttp.ClientTimeout(total=8),
+        ) as resp:
+            resp.raise_for_status()
+            return await resp.read()
+
+    keys = [
+        (x, y)
+        for x in range(left // TILE, (left + WIDTH - 1) // TILE + 1)
+        for y in range(top // TILE, (top + HEIGHT - 1) // TILE + 1)
+    ]
+    tiles = await asyncio.gather(*(load(x, y) for x, y in keys))
+    return await hass.async_add_executor_job(
+        _compose, corner, dict(zip(keys, tiles, strict=True))
+    )
+
+
+class AlarmMap(GroupAlarmEntity, ImageEntity):
+    """Karte des angezeigten Alarms, wird erst beim Ansehen geladen."""
+
+    _attr_content_type = "image/png"
+
+    def __init__(
+        self, hass: HomeAssistant, coordinator: GroupAlarmCoordinator, org_id: int, key: str
+    ) -> None:
+        GroupAlarmEntity.__init__(self, coordinator, org_id, key)
+        ImageEntity.__init__(self, hass)
+        self._position: tuple[float, float] | None = None
+        self._image: bytes | None = None
+        self._update_position()
+
+    def _update_position(self) -> None:
+        alarm = self.alarm
+        position = None
+        if alarm and alarm.latitude is not None and alarm.longitude is not None:
+            position = (alarm.latitude, alarm.longitude)
+        if position != self._position:
+            self._position = position
+            self._image = None
+            self._attr_image_last_updated = dt_util.utcnow() if position else None
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        if self.available:
+            self._update_position()
+        super()._handle_coordinator_update()
+
+    async def async_image(self) -> bytes | None:
+        if (position := self._position) is None:
+            return None
+        if self._image is None:
+            try:
+                image = await _render(self.hass, *position)
+            except (aiohttp.ClientError, TimeoutError, OSError) as err:
+                _LOGGER.debug("Karte nicht abrufbar: %s", err)
+                return None
+            # Inzwischen kann ein neuer Alarm angezeigt werden.
+            if position == self._position:
+                self._image = image
+            return image
+        return self._image

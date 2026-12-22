@@ -16,7 +16,7 @@
           "scan_interval": "Polling interval"
         },
         "data_description": {
-          "scan_interval": "How often GroupAlarm is queried: at least 5 seconds, 10 recommended. GroupAlarm has an API rate limit of 500 requests per minute."
+          "scan_interval": "How often GroupAlarm is queried: at least 1 second, 5 recommended. GroupAlarm has an API rate limit of 500 requests per minute."
         }
       }
     },
@@ -116,6 +116,11 @@
       "own_availability": {
         "name": "I am available"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Alarm map"
+      }
     }
   },
   "options": {
@@ -126,7 +131,7 @@
           "scan_interval": "Polling interval"
         },
         "data_description": {
-          "scan_interval": "How often GroupAlarm is queried: at least 5 seconds, 10 recommended. GroupAlarm has an API rate limit of 500 requests per minute."
+          "scan_interval": "How often GroupAlarm is queried: at least 1 second, 5 recommended. GroupAlarm has an API rate limit of 500 requests per minute."
         }
       }
     }
