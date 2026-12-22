@@ -329,7 +329,8 @@ async def test_map(hass, aioclient_mock):
     assert result.content_type == "image/png"
     with Image.open(BytesIO(result.content)) as image:
         assert image.size == (768, 512)
-        assert image.getpixel((5, 5)) == (0, 128, 0)
+        red, green, blue = image.getpixel((5, 5))
+        assert green > red and green > blue
 
 
 async def test_no_map_without_location(hass, aioclient_mock):

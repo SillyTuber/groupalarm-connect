@@ -6,7 +6,7 @@ import logging
 import math
 
 import aiohttp
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from homeassistant.components.image import ImageEntity
 from homeassistant.core import HomeAssistant, callback
@@ -57,13 +57,13 @@ def _compose(corner: tuple[int, int], tiles: dict[tuple[int, int], bytes]) -> by
             image.paste(
                 tile.convert("RGB"), (x * TILE - corner[0], y * TILE - corner[1])
             )
+    # Gedämpfte Farben, ähnlich der Karte von Home Assistant
+    image = ImageEnhance.Color(image).enhance(0.45)
+    image = Image.blend(image, Image.new("RGB", image.size, "white"), 0.25)
     draw = ImageDraw.Draw(image)
     x, y = WIDTH // 2, HEIGHT // 2
-    draw.polygon([(x - 13, y - 26), (x + 13, y - 26), (x, y)], fill="#C62828")
-    draw.ellipse(
-        (x - 18, y - 54, x + 18, y - 18), fill="#C62828", outline="white", width=3
-    )
-    draw.ellipse((x - 6, y - 42, x + 6, y - 30), fill="white")
+    draw.ellipse((x - 24, y - 24, x + 24, y + 24), fill="white", outline="#03A9F4", width=3)
+    draw.ellipse((x - 9, y - 9, x + 9, y + 9), fill="#DB4437")
 
     text, font = "© OpenStreetMap-Mitwirkende", ImageFont.load_default(12)
     box = draw.textbbox((WIDTH - 6, HEIGHT - 5), text, font=font, anchor="rs")

@@ -1,6 +1,7 @@
 {
   "domain": "groupalarm_connect",
   "name": "Groupalarm Connect",
+  "after_dependencies": ["frontend", "http"],
   "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@SillyTuber"],
   "config_flow": true,
@@ -9,5 +10,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/SillyTuber/groupalarm-connect/issues",
   "requirements": [],
-  "version": "3.1.0"
+  "version": "3.2.0"
 }

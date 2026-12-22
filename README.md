@@ -24,7 +24,7 @@
 ## Was es kann
 
 - 🚨 **Alarm auf einen Blick:** Stichwort, Meldung, Adresse, Alarmzeit und alarmierte Einheiten
-- 🗺️ **Fertige Einsatzkarte** als Bild, dazu der Einsatzort für die HA-Karte und die Entfernung von deinem Zuhause
+- 🗺️ **Einsatzkarte fürs Dashboard** im Stil von Home Assistant, auch als Bild für Push-Nachrichten, dazu die Entfernung von deinem Zuhause
 - 👥 **Rückmeldungen:** Zusagen, Absagen, offene und deine eigene
 - ⚡ **Auslöser für Automationen:** Licht an, Durchsage oder Tor auf bei neuem Alarm
 - 📅 **Terminkalender** deiner Organisation
@@ -90,7 +90,7 @@ Pro Organisation gibt es ein Gerät. Angezeigt wird der neueste laufende Alarm, 
 | Alarmzeit | Beginn, dazu Alarm-ID und Ende als Attribute |
 | Alarmierte Einheiten | Einheiten, Labels und Szenarien |
 | Adresse | Einsatzadresse |
-| Einsatzkarte | Kartenbild mit markiertem Einsatzort |
+| Einsatzkarte | Kartenbild mit markiertem Einsatzort, z. B. für Push-Nachrichten |
 | Einsatzort | Punkt für die Karte von Home Assistant |
 | Entfernung | Luftlinie von deinem Zuhause |
 
@@ -118,14 +118,19 @@ Steht etwas auf „Unbekannt“, hat GroupAlarm dazu nichts geliefert. Adresse u
 
 Die Entitäts-IDs hängen vom Namen deiner Organisation ab.
 
+**Einsatzkarte:** Auf dem Dashboard „Karte hinzufügen“ wählen und nach **Groupalarm Einsatzkarte** suchen. Sie zeigt die Einsatzorte aller eingerichteten Organisationen und dein Zuhause. Für nur eine Organisation:
+
+```yaml
+type: custom:groupalarm-map-card
+entity: device_tracker.meine_feuerwehr_einsatzort
+```
+
 Einsatz auf dem Dashboard, mit Karte und Rückfrage bei Zu- und Absage:
 
 ```yaml
 type: vertical-stack
 cards:
-  - type: picture-entity
-    entity: image.meine_feuerwehr_einsatzkarte
-    show_state: false
+  - type: custom:groupalarm-map-card
   - type: entities
     entities:
       - sensor.meine_feuerwehr_stichwort
@@ -143,15 +148,6 @@ cards:
         tap_action:
           action: toggle
           confirmation: true
-```
-
-Bewegliche Karte von Home Assistant:
-
-```yaml
-type: map
-entities:
-  - device_tracker.meine_feuerwehr_einsatzort
-  - zone.home
 ```
 
 Durchsage bei neuem Alarm:
