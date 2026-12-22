@@ -6,11 +6,11 @@
 
 **Einsatzdaten aus [GroupAlarm](https://www.groupalarm.com) in Home Assistant**
 
-![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSillyTuber%2Fgroupalarm-connect%2Fmain%2Fcustom_components%2Fgroupalarm_connect%2Fmanifest.json&query=%24.version&label=version&color=4c9f02&style=for-the-badge)
+![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSillyTuber%2Fgroupalarm-connect%2Fmain%2Fcustom_components%2Fgroupalarm_connect%2Fmanifest.json&query=%24.version&label=version&cacheSeconds=300&color=4c9f02&style=for-the-badge)
 ![Home Assistant Integration](https://img.shields.io/badge/Home%20Assistant-Integration-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Ab Home Assistant 2026.3](https://img.shields.io/badge/HA-ab%202026.3-555?style=for-the-badge)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Add%20from%20link-2962FF?style=for-the-badge)](#installation)
-[![Prüfungen](https://img.shields.io/github/actions/workflow/status/SillyTuber/groupalarm-connect/validate.yml?branch=main&label=Tests&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/SillyTuber/groupalarm-connect/actions/workflows/validate.yml)
+[![Prüfungen](https://img.shields.io/github/actions/workflow/status/SillyTuber/groupalarm-connect/validate.yml?branch=main&label=Tests&cacheSeconds=300&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/SillyTuber/groupalarm-connect/actions/workflows/validate.yml)
 [![Lizenz MIT](https://img.shields.io/badge/License-MIT-007EC6?style=for-the-badge)](LICENSE)
 
 [Installation](#installation) · [Einrichtung](#einrichtung) · [Entitäten](#entitäten) · [Beispiele](#beispiele) · [Fehler melden](https://github.com/SillyTuber/groupalarm-connect/issues)
