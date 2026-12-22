@@ -1,4 +1,4 @@
-"""GroupAlarm Plus: Einsatzdaten aus GroupAlarm in Home Assistant."""
+"""Groupalarm Connect: Einsatzdaten aus GroupAlarm in Home Assistant."""
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant

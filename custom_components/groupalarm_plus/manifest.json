@@ -1,6 +1,6 @@
 {
   "domain": "groupalarm_plus",
-  "name": "GroupAlarm Plus",
+  "name": "Groupalarm Connect",
   "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@SillyTuber"],
   "config_flow": true,

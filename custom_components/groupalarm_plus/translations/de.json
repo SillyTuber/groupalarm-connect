@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "GroupAlarm Plus",
+        "title": "Groupalarm Connect",
         "description": "Den API-Schlüssel erstellst du in GroupAlarm unter Profil → Sicherheit.",
         "data": {
           "token": "API-Schlüssel"

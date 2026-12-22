@@ -1,8 +1,8 @@
-# GroupAlarm Plus für Home Assistant
+# Groupalarm Connect für Home Assistant
 
 Zeigt Einsatzdaten aus [GroupAlarm](https://www.groupalarm.com) als einzelne Entitäten in Home Assistant. Nur lesend: Es werden keine Rückmeldungen oder Alarme verschickt.
 
-Inoffizielles Projekt, nicht von GroupAlarm. **Kein Ersatz für Melder oder App**: Die Daten werden alle 30 Sekunden abgefragt.
+Inoffizielles Projekt, nicht von GroupAlarm. Name und Logo gehören GroupAlarm. **Kein Ersatz für Melder oder App**: Die Daten werden alle 30 Sekunden abgefragt.
 
 ## Installation
 
@@ -10,8 +10,8 @@ Ab Home Assistant 2026.11 über den eingebauten Marketplace:
 
 1. **Einstellungen → Marketplace → Add from link** (oben rechts)
 2. `SillyTuber/groupalarm-hassio` eintragen und hinzufügen. Dafür muss GitHub verbunden sein, der Marketplace fragt danach.
-3. **GroupAlarm Plus** in der Liste öffnen, installieren und Home Assistant neu starten
-4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → GroupAlarm Plus**
+3. **Groupalarm Connect** in der Liste öffnen, installieren und Home Assistant neu starten
+4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Groupalarm Connect**
 
 Bis 2026.10 über HACS: Dreipunkt-Menü → **Benutzerdefinierte Repositories**, URL dieses Repositorys, Typ **Integration**.
 
