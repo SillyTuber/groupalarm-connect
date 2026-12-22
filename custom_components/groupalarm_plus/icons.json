@@ -1,0 +1,19 @@
+{
+  "entity": {
+    "binary_sensor": { "active": { "default": "mdi:bell-outline", "state": { "on": "mdi:bell-ring" } } },
+    "device_tracker": { "location": { "default": "mdi:fire-truck" } },
+    "event": { "new_alarm": { "default": "mdi:alarm-light" } },
+    "sensor": {
+      "keyword": { "default": "mdi:alarm-light" },
+      "message": { "default": "mdi:message-alert" },
+      "address": { "default": "mdi:map-marker" },
+      "severity": { "default": "mdi:alert" },
+      "accepted": { "default": "mdi:account-check" },
+      "declined": { "default": "mdi:account-remove" },
+      "open": { "default": "mdi:account-question" },
+      "own_feedback": { "default": "mdi:account-alert" },
+      "resources": { "default": "mdi:fire-truck" },
+      "available_users": { "default": "mdi:account-group" }
+    }
+  }
+}

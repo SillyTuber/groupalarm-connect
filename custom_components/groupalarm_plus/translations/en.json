@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GroupAlarm Plus",
+        "description": "Create the API key in GroupAlarm under Profile → Security.",
+        "data": {
+          "token": "API key"
+        }
+      },
+      "organizations": {
+        "title": "Organizations",
+        "description": "Which organizations should be added?",
+        "data": {
+          "organizations": "Organizations"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key was rejected.",
+      "cannot_connect": "Cannot reach GroupAlarm.",
+      "no_selection": "Select at least one organization."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "no_organizations": "The account has no organizations.",
+      "reauth_successful": "The API key was updated.",
+      "wrong_account": "The key belongs to a different account."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Alarm active"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Alarm location"
+      }
+    },
+    "event": {
+      "new_alarm": {
+        "name": "New alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "keyword": {
+        "name": "Keyword"
+      },
+      "message": {
+        "name": "Message"
+      },
+      "address": {
+        "name": "Address"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "severity": {
+        "name": "Severity"
+      },
+      "alarm_time": {
+        "name": "Alarm time"
+      },
+      "accepted": {
+        "name": "Accepted"
+      },
+      "declined": {
+        "name": "Declined"
+      },
+      "open": {
+        "name": "Open"
+      },
+      "own_feedback": {
+        "name": "My feedback",
+        "state": {
+          "accepted": "Accepted",
+          "declined": "Declined",
+          "open": "Open",
+          "not_alarmed": "Not alarmed"
+        }
+      },
+      "resources": {
+        "name": "Alarmed resources"
+      },
+      "available_users": {
+        "name": "Available users"
+      }
+    }
+  }
+}

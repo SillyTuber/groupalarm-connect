@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GroupAlarm Plus",
+        "description": "Den API-Schlüssel erstellst du in GroupAlarm unter Profil → Sicherheit.",
+        "data": {
+          "token": "API-Schlüssel"
+        }
+      },
+      "organizations": {
+        "title": "Organisationen",
+        "description": "Welche Organisationen sollen angelegt werden?",
+        "data": {
+          "organizations": "Organisationen"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Der API-Schlüssel wurde abgelehnt.",
+      "cannot_connect": "GroupAlarm ist nicht erreichbar.",
+      "no_selection": "Bitte mindestens eine Organisation auswählen."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "no_organizations": "Das Konto gehört zu keiner Organisation.",
+      "reauth_successful": "Der API-Schlüssel wurde erneuert.",
+      "wrong_account": "Der Schlüssel gehört zu einem anderen Konto."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Alarm aktiv"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Einsatzort"
+      }
+    },
+    "event": {
+      "new_alarm": {
+        "name": "Neuer Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "keyword": {
+        "name": "Stichwort"
+      },
+      "message": {
+        "name": "Meldung"
+      },
+      "address": {
+        "name": "Adresse"
+      },
+      "distance": {
+        "name": "Entfernung"
+      },
+      "severity": {
+        "name": "Priorität"
+      },
+      "alarm_time": {
+        "name": "Alarmzeit"
+      },
+      "accepted": {
+        "name": "Zusagen"
+      },
+      "declined": {
+        "name": "Absagen"
+      },
+      "open": {
+        "name": "Offen"
+      },
+      "own_feedback": {
+        "name": "Meine Rückmeldung",
+        "state": {
+          "accepted": "Zugesagt",
+          "declined": "Abgesagt",
+          "open": "Offen",
+          "not_alarmed": "Nicht alarmiert"
+        }
+      },
+      "resources": {
+        "name": "Alarmierte Einheiten"
+      },
+      "available_users": {
+        "name": "Verfügbare Kräfte"
+      }
+    }
+  }
+}
